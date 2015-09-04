@@ -1,10 +1,15 @@
 # Configuring the software
 ```
 $ cd build
-$ ccmake ..
 $ cmake ..
+$ ccmake ..
 ```
-**Beware:** your parameters are saved in ```build/CMakeCache.txt``` and will be reapplied as you configured them even in the case of a relabsd update changing the default values.
+Select options, press 'c' to confirm, then 'g' to generate. Your options should be configured. You can now rebuild relabsd:
+```
+$ cmake ..
+$ make
+```
+**Beware:** your parameters are saved in ```build/CMakeCache.txt``` and will be reapplied as you configured them even in the case of a relabsd update changing the default values (```rm build/CMakeCache.txt``` to force the new configuration).
 # Configuring a virtual device
 * Syntax based on ```/etc/fstab```.
 * Empty lines are ignored/allowed.
