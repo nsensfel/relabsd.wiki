@@ -29,3 +29,17 @@ $ cmake ..
 $ make
 ```
 The executable should be available at ```build/relabsd```.
+
+# Configuring the device manager
+Until a better solution is found, you'll have to tell your device manager to treat the relabsd devices as joysticks.
+
+If you don't know what device manager you are using, chances are you are using _systemd_'s _udev_.
+## When using _udev_ or _eudev_
+Add the related rules to the ```rules.d``` directory:
+```
+# cp udev.rules /etc/udev/rules.d/40-relabsd.rules
+```
+Inform the device manager about the changes:
+```
+# udevadm trigger
+```
