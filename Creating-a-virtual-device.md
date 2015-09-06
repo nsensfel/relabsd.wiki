@@ -26,6 +26,9 @@ Otherwise, you'll have to create your own configuration file (and maybe share it
 
 Any virtual device created by relabsd has a name prefixed by "relabsd: " (or whatever you configured as ```RELABSD_DEVICE_PREFIX```), even with the ```virtual_device_name``` invocation parameter. This is to make it easier to identify (by you AND by the device manager).
 
+# Stopping relabsd
+You'll have to send ```SIGINT``` to relabsd. This can be done using ```CTRL+C``` or the ```kill```/```pkill``` command. Note that relabsd will not stop immediatly, as the signal does not interrupt its waiting for input events. It'll actually stop after receiving the next event from the input device.
+
 # The configuration file
 * Syntax based on ```/etc/fstab```.
 * Empty lines are ignored/allowed.
@@ -34,9 +37,6 @@ Any virtual device created by relabsd has a name prefixed by "relabsd: " (or wha
 * Comments start with a '#'.
 * An (absolute) axis is described by: ```AXIS_CODE MIN_VALUE MAX_VALUE FUZZ FLAT RESOLUTION OPTIONS```
 * All parameters are enforced by relabsd to prevent incoherent events. The only exception is ```RESOLUTION```, because I don't know what its expected effect is.
-
-# Stopping relabsd
-You'll have to send ```SIGINT``` to relabsd. This can be done using ```CTRL+C``` or the ```kill```/```pkill``` command. Note that relabsd will not stop immediatly, as the signal does not interrupt its waiting for input events. It'll actually stop after receiving the next event from the input device.
 
 ***
 
