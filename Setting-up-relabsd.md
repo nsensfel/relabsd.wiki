@@ -43,3 +43,5 @@ Inform the device manager about the changes:
 ```
 # udevadm trigger
 ```
+## When using _mdev_
+_mdev_ appears to consider the virtual device as a joystick without any additional configuration. The virtual device should be accessible through ```/dev/input/jsX```.
