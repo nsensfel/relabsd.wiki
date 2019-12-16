@@ -6,7 +6,7 @@ SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c623", SYMLINK+=
 SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c626", SYMLINK+="input/spacenavigator"
 SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c627", SYMLINK+="input/spacenavigator"
 ```
-(udev rules taken from [this website](http://janoc.rd-h.com/files/software/linux/spacenav/udev/41-spacenavigator.rules))
+(udev rules taken from [this website](http://janoc.rd-h.com/files/software/linux/spacenav/udev/41-spacenavigator.rules)). You can find other `idProduct` values on [this website](http://www.linux-usb.org/usb.ids).
 
 You can then apply the new rules using:
 ```
