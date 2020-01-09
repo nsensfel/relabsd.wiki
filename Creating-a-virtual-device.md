@@ -17,7 +17,7 @@ $ cat /proc/bus/input/devices
 ```
 The ```Handlers=``` part should tell you which ```/dev/input/event``` is for your device.
 
-Your device might not be in ```/dev/input/``` at all though. If you are using a 3DConnexion device, you should check out [this wiki page](https://github.com/nsensfel/relabsd/wiki/3DConnexion-devices), as it contains instructions on how to create a symbolic link to your device in ```/dev/input/```, making it a lot easier to find.
+Your device might not be in ```/dev/input/``` at all though. If you are using a 3DConnexion device, you should check out [this wiki page](https://github.com/nsensfel/relabsd/wiki/3DConnexion-devices), as it contains instructions on how to create a symbolic link to your device in ```/dev/input/```, making it a lot easier to find. A possible alternative is mentioned in https://github.com/nsensfel/relabsd/issues/2.
 
 If you are planning on using a mouse, you might want to tell your device manager to stop considering it as a mouse while it is used by relabsd, because otherwise the virtual device will also be considered to be a mouse, as it is a clone of the real device (it can be slightly annoying).
 
