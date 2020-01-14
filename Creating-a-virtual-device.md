@@ -1,17 +1,9 @@
 Make sure you've [set up relabsd](https://github.com/nsensfel/relabsd/wiki/Setting-up-relabsd) before continuing.
 
 There should be an executable at ```build/relabsd```. It will in all likelihood require root privileges to be able to operate.
-# Running relabsd
-The executable expects at least 2 parameters:
-```
-# ./build/relabsd real_device config_file
-```
-But also accepts:
-```
-# ./build/relabsd real_device config_file virtual_device_name
-```
 
-```real_device``` should be the file representing the real input device in ```/dev/```. If you are having trouble finding which is your device, you can use:
+# Finding the physical device
+The first step is to know what physical device relabsd is intended to work on. On POSIX systems, the physical device is represented by a file (likely in ```/dev/input/```). If you are having trouble finding which file is your device, you can use:
 ```
 $ cat /proc/bus/input/devices
 ```
@@ -21,61 +13,45 @@ Your device might not be in ```/dev/input/``` at all though. If you are using a 
 
 If you are planning on using a mouse, you might want to tell your device manager to stop considering it as a mouse while it is used by relabsd, because otherwise the virtual device will also be considered to be a mouse, as it is a clone of the real device (it can be slightly annoying).
 
-There is a serious lack of configuration files in ```conf/``` (sorry about that). If you're lucky enough to find your device in there, you're pretty much good to go.
-Otherwise, you'll have to create your own configuration file (and maybe share it?).
+You can use ```# ./build/relabsd -? device_file_name``` to print information on the device file name.
 
-Any virtual device created by relabsd has a name prefixed by "relabsd: " (or whatever you configured as ```RELABSD_DEVICE_PREFIX```), even with the ```virtual_device_name``` invocation parameter. This is to make it easier to identify (by you AND by the device manager).
+#### Future feature (not implemented yet)
+By running ```# ./build/relabsd -?```, you can list all the compatible input devices.
 
-# Stopping relabsd
-You'll have to send ```SIGINT``` to relabsd. This can be done using ```CTRL+C``` or the ```kill```/```pkill``` command. Note that relabsd will not stop immediatly, as the signal does not interrupt its waiting for input events. It'll actually stop after receiving the next event from the input device.
+# Finding the configuration file
+If your are lucky, the configuration file for your device has already been written and can be found in ```conf/```.
+Otherwise, you'll have to create your own configuration file (and maybe share it?) according to the syntax described in [this wiki page](https://github.com/nsensfel/relabsd/wiki/Configuration-file).
+Use the ```# ./build/relabsd -? device_file_name``` to list the axes that can be configured. 
 
-# The configuration file
-* Syntax based on ```/etc/fstab```.
-* Empty lines are ignored/allowed.
-* Spaces at the beginning of a line are ignored/allowed.
-* A line is either a comment or an axis descriptor (you can't have both on the same line).
-* Comments start with a '#'.
-* An (absolute) axis is described by: ```AXIS_CODE MIN_VALUE MAX_VALUE FUZZ FLAT RESOLUTION OPTIONS```
-* All parameters are enforced by relabsd to prevent incoherent events. The only exception is ```RESOLUTION```, because I don't know what its expected effect is.
+# Running relabsd
+There are multiple ways to run relabsd. Bear in mind that any virtual device created by relabsd has a name prefixed by "relabsd: " (or whatever you configured as ```RELABSD_DEVICE_PREFIX```), even if you changed through an invocation parameter. This is to make it easier to identify (by you AND by the device manager).
 
-***
+## Simple / Legacy
+If you just want to test out a configuration file, you might not care to set up a complex relabsd instance. There are two shortcuts to use relabsd:
+* You can run ```# ./build/relabsd device_file_name config_file``` to run a relabsd instance for ```device_file_name``` with the configuration in ```config_file```.
+* You can also change the name of the device using ```# ./build/relabsd device_file_name config_file virtual_device_name```.
 
-## ```AXIS_CODE```
-* The supported values are ```X```, ```Y```, ```Z```, ```RX``` (X rotation), ```RY```, ```RZ```, ```WL``` (wheel), ```MC``` (misc).
+Note that these will not create a daemon process.
 
-***
+## Advanced
+Run ```# ./build/relabsd``` for a complete list of all options.
+If you are interested in a more complex use of relabsd, the following modes are available:
+### Compatibility test mode
+Using ```# ./build/relabsd -? device_file_name``` you can find out about information about the device's compatibility with relabsd. This command will return:
+* 2 if the device has relative axes and the requested virtual device configuration is compatible.
+* 1 if the device has relative axes and the configuration is not compatible.
+* 0 if the device has no relative axes (not compatible).
+* -1 on error.
 
-## ```MIN_VALUE```, ```MAX_VALUE```
-* The lowest/highest value that can be sent by the emulated device.
-* Integer.
+### Independent mode
+This is the equivalent to simple / legacy mode, except that it still allows for the options to be used.
+```# ./build/relabsd -1 device_file_name``` will create an independent instance of relabsd.
+For reference, the aforementioned simple legacy mode commands translate to:
+* ```# ./build/relabsd device_file_name config_file``` -> ```# ./build/relabsd -1 device_file_name -f config_file```
+* ```# ./build/relabsd device_file_name config_file virtual_device_name``` -> ```# ./build/relabsd -1 device_file_name -f config_file -n virtual_device_name```
+If you choose to create a daemon using this mode (```-d``` option), you will have to send a signal to close relabsd (or disconnect the physical device).
 
-***
-
-## ```FUZZ```
-* Noise threshold. If the difference between two consecutive events is lower, the latter is discarded.
-* Behavior affected by the ```real_fuzz``` option.
-* Integer.
-
-***
-
-## ```FLAT```
-* The range in which all events values should be considered as zero.
-* **Note:** SDL's reaction to this parameter can be surprising it seems to reduce the absolute value of the event by ```FLAT```, which does indeed create a _deadzone_, but also prevents the events to reach ```MIN_VALUE``` or ```MAX_VALUE```.\
-
-***
-
-### ```RESOLUTION```
-* Added to the virtual device's configuration but not enforced, because I don't know what to do with it.
-
-***
-
-### ```OPTIONS```
-* Separated by ```,```, no whitespaces.
-* If an option accepts a value (none do at this time), it is to be set like so ```option_name=value```.
-* Available options (set, ~~not set~~):
-  * ```direct```: take the value of the relative events directly, recommended for devices that erroneously describe themselves as 'relative' despite giving 'absolute' values.
-  * ~~```direct```~~: use the relative events as displacements and send the value that results from making that displacement from the previously sent value. In effect, this simulates an 'origin point' and use the current distance to this 'origin point', which is pretty much the definition of an 'absolute' axis.
-  * ```framed``` (ignored if ```direct```): the simulated distance to the 'origin point' is restricted by ```MIN_VALUE``` and ```MAX_VALUE```. This ensures that any 'simulated distance' can be an 'emitted value'.
-  * ~~```framed```~~ (ignored if ```direct```): the simulated distance to the 'origin point' can go beyond ```MIN_VALUE``` and ```MAX_VALUE```, in which case the closest extremum is used as an value (be careful not to get lost). It'll probably accept a value in the futur, to limit how far you can go beyond the extrema.
-  * ```real_fuzz```: the 'fuzz' parameter is applied to the inputs of the real device.
-  * ~~```real_fuzz```~~: the 'fuzz' parameter is applied to the inputs of the simulated device.
+### Client & Server mode
+If you want to later be able to control a relabsd instance, you will have to use this mode. Here, an UNIX socket is created to allow for commands to be sent to the relabsd process.
+```./build/relabsd -s socket_file_name device_file_name``` will create the server instance using ```socket_file_name``` as the communication socket. For those unfamiliar with UNIX sockets, this means that a ```socket_file_name``` file will be created so that other programs can use the socket by referencing to the file.
+```./build/relabsd -c socket_file_name``` will pass the commands given as parameters to the corresponding server process. It should be noted that modifying the virtual device in any way other than changing the ```timeout``` option will result in the virtual device being destroyed and re-created, which may lead to issues if it is currently used by an application. Also, the ```timeout``` option only takes effect after the next input from the physical device.
