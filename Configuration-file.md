@@ -3,6 +3,7 @@
 * Spaces at the beginning of a line are ignored/allowed.
 * A line is either a comment or an axis descriptor (you can't have both on the same line).
 * Comments start with a '#'.
+* You can specify a timeout with an ```TO VALUE``` line (e.g. ```TO 45```), to indicate that all axes should be set to zero if no input has been detected in the last ```VALUE``` milliseconds.
 * An (absolute) axis is described by: ```AXIS_CODE MIN_VALUE MAX_VALUE FUZZ FLAT RESOLUTION OPTIONS```
 * All parameters are enforced by relabsd to prevent incoherent events. The only exception is ```RESOLUTION```, because I don't know what its expected effect is.
 
