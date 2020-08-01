@@ -40,7 +40,7 @@
 
 ### ```OPTIONS```
 * Separated by ```,```, no whitespaces.
-* If an option accepts a value (none do at this time), it is to be set like so ```option_name=value```.
+* If an option accepts a value, it is to be set like so ```option_name=value```.
 * Available options (set, ~~not set~~):
   * ```direct```: take the value of the relative events directly, recommended for devices that erroneously describe themselves as 'relative' despite giving 'absolute' values.
   * ~~```direct```~~: use the relative events as displacements and send the value that results from making that displacement from the previously sent value. In effect, this simulates an 'origin point' and use the current distance to this 'origin point', which is pretty much the definition of an 'absolute' axis.
@@ -48,3 +48,6 @@
   * ~~```framed```~~ (ignored if ```direct```): the simulated distance to the 'origin point' can go beyond ```MIN_VALUE``` and ```MAX_VALUE```, in which case the closest extremum is used as an value (be careful not to get lost). It'll probably accept a value in the futur, to limit how far you can go beyond the extrema.
   * ```real_fuzz```: the 'fuzz' parameter is applied to the inputs of the real device.
   * ~~```real_fuzz```~~: the 'fuzz' parameter is applied to the inputs of the simulated device.
+  * ```convert_to=AXIS_CODE```: Events for this axis are output to that axis instead.
+  * ```notabs```: the events stay relative. The axis also ignore everything but the ```convert_to``` and ```invert``` options.
+  * ```invert```: input values are inverted prior to being considered.
