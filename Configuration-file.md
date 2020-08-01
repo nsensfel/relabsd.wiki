@@ -49,5 +49,5 @@
   * ```real_fuzz```: the 'fuzz' parameter is applied to the inputs of the real device.
   * ~~```real_fuzz```~~: the 'fuzz' parameter is applied to the inputs of the simulated device.
   * ```convert_to=AXIS_CODE```: Events for this axis are output to that axis instead.
-  * ```notabs```: the events stay relative. The axis also ignore everything but the ```convert_to``` and ```invert``` options.
+  * ```not_abs```: the events stay relative. The axis also ignore everything but the ```convert_to``` and ```invert``` options.
   * ```invert```: input values are inverted prior to being considered.
