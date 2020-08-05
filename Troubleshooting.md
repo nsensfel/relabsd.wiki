@@ -1,9 +1,9 @@
 # Generating extra output using the built-in debug flags
-If for whatever reason your device isn't working, try enabling debug in include/debug.h to see extra output from relabsd. Right now this isn't exposed via any commandline options, so you need to set the flags in the header file and recompile to enable/disable a certain debug mode.
+If for whatever reason your device isn't working, try running with the -v/--verbose or the -vv/--very-verbose options to see extra output from relabsd. 
 
-* **RELABSD_DEBUG_REAL_EVENTS** makes relabsd dump the events it receives to the console. This is especially useful to see if relabsd is receving events from the device in the way you are expecting them to come in.
+* -v makes relabsd dump the events it receives and sends to the console. Looking at the received events is useful to see if relabsd is receving events from the device in the way you are expecting them to come in. Looking at the generated is useful for debugging the way relabsd reacts to certain events. If e.g. the motion of the virtual device were not what you expect, this would show you the events generated for a given input. It is also useful for seeing the effects of configuration changes made.
 
-* **RELABSD_DEBUG_VIRTUAL_EVENTS** makes relabsd dump the events it generates in its virtual device to the console. This is useful for debugging the way relabsd reacts to certain events. If e.g. the motion of the virtual device were not what you expect, this would show you the events generated for a given input. It is also useful for seeing the effects of configuration changes made.
+* -vv makes relabsd also display configuration events and program flow. This is useful to see what goes on inside relabsd.
 
 
 # Troubleshooting Tips and Tricks
