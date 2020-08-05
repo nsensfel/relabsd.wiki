@@ -9,4 +9,4 @@ If for whatever reason your device isn't working, try enabling debug in include/
 # Troubleshooting Tips and Tricks
 * If you do not see any events coming in, another process might be hogging your input device. One notable example is spacenavd, which will block relabsd from "seeing" any events from the space mouse if it is running. Note that running spnavd_ctl x11 stop is not enough to get the device back, you have to shutdown the service completely using systemctl.
 * The best way to find out what an event device is doing is the evtest utility. Run as root, even if the device is currently grabbed, it will at least tell you so.
-* If two processes compete for the same device, it's likely neither will work. Running fuser -v /device will tell you which processes are trying to claim it.
+* If two processes compete for the same device, it's likely neither will work. Running fuser -v /device as root will tell you which processes are trying to claim it.
